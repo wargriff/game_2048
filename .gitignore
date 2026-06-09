@@ -1,0 +1,13 @@
+.venv/
+.idea/
+__pycache__/
+*.pyc
+node_modules/
+dist/
+build/
+.DS_Store
+Thumbs.db
+*.log
+server_securiser/Logs/
+saves/
+server_securiser/backend/node_modules/
