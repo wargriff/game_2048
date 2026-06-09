@@ -58,17 +58,34 @@ function maxCorner(grid) {
 
 export function evaluateGrid(grid) {
   if (!grid?.length) return 0;
+  const size = grid.length;
   const empty = emptyCount(grid);
   const mono = monotonicity(grid);
   const smooth = smoothness(grid);
   const corner = maxCorner(grid);
   let tileSum = 0;
-  for (const row of grid) for (const v of row) tileSum += v;
+  let maxVal = 0;
+  for (const row of grid) {
+    for (const v of row) {
+      tileSum += v;
+      if (v > maxVal) maxVal = v;
+    }
+  }
+  const cornerBonus = corner > 0 ? Math.log2(corner + 1) * 4.5 : 0;
+  const maxInCorner = [
+    grid[0][0],
+    grid[0][size - 1],
+    grid[size - 1][0],
+    grid[size - 1][size - 1],
+  ].includes(maxVal)
+    ? Math.log2(maxVal + 1) * 2
+    : -Math.log2(maxVal + 1);
   return (
-    empty * 2.7 +
-    mono * 1.0 +
-    smooth * 0.1 +
-    Math.log2(corner + 1) * 3.0 +
-    tileSum * 0.01
+    empty * 2.8 +
+    mono * 1.2 +
+    smooth * 0.12 +
+    cornerBonus +
+    maxInCorner +
+    tileSum * 0.012
   );
 }

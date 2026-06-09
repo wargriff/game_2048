@@ -3,28 +3,124 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2048 Sinistre — Menu</title>
+  <title>2048 Sinistre — Sanctuaire</title>
   <link rel="stylesheet" href="/server_securiser/frontend/assets/css/start.css" />
 </head>
-<body>
-  <div class="start-screen">
-    <div class="glow"></div>
-    <header>
-      <h1>2048 <span>Sinistre</span></h1>
-      <p id="version" class="version">Chargement…</p>
-    </header>
+<body class="d4-theme launcher-body">
+  <div id="ember-field" class="d4-ember-field" aria-hidden="true"></div>
 
-    <p class="tagline">Fusionnez les tuiles. Atteignez l'infini.</p>
+  <div class="launcher">
+    <section class="launcher-hero">
+      <p id="continue-badge" class="continue-badge" hidden>Partie en cours</p>
+      <h1 class="d4-title">
+        <span class="gold">2048</span><br />
+        <span class="blood">Sinistre</span>
+      </h1>
+      <p class="launcher-tagline">Édition Sanctuaire · Style D4</p>
+      <p id="version" class="launcher-version">Chargement…</p>
 
-    <nav class="menu">
-      <button id="btn-play" class="btn-play">Jouer</button>
-      <button id="btn-sound-menu" class="btn-secondary">🔊 Son</button>
-    </nav>
+      <nav class="launcher-actions">
+        <button id="btn-continue" class="d4-btn primary" hidden>⚔ Continuer la quête</button>
+        <button id="btn-play" class="d4-btn primary">✦ Nouvelle partie</button>
+        <div class="row">
+          <button id="btn-ai-demo" class="d4-btn">🤖 Démo IA</button>
+          <button id="btn-practice" class="d4-btn">📜 Entraînement</button>
+        </div>
+        <div class="row">
+          <button id="btn-import" class="d4-btn">Importer</button>
+          <button id="btn-export" class="d4-btn">Exporter</button>
+        </div>
+        <div class="row">
+          <button id="btn-help" class="d4-btn">Aide</button>
+          <button id="btn-fullscreen" class="d4-btn">Plein écran</button>
+        </div>
+        <button id="btn-sound-menu" class="d4-btn">🔊 Son activé</button>
+      </nav>
+    </section>
 
-    <footer>
-      <p>Flèches ou glisser · IA experte · Sauvegarde auto</p>
-    </footer>
+    <aside class="launcher-sidebar d4-panel">
+      <div>
+        <h2>Statistiques</h2>
+        <div class="stats-grid">
+          <div class="d4-stat">
+            <span class="label">Record</span>
+            <span id="stat-best" class="value">—</span>
+          </div>
+          <div class="d4-stat">
+            <span class="label">Score actuel</span>
+            <span id="stat-score" class="value">—</span>
+          </div>
+          <div class="d4-stat">
+            <span class="label">Parties IA</span>
+            <span id="stat-ai-games" class="value">—</span>
+          </div>
+          <div class="d4-stat">
+            <span class="label">Tuile max</span>
+            <span id="stat-max-tile" class="value">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="d4-divider"></div>
+
+      <div class="settings-group">
+        <h2>Paramètres</h2>
+        <label for="setting-grid">Taille de grille</label>
+        <select id="setting-grid">
+          <option value="4">4 × 4 (classique)</option>
+          <option value="5">5 × 5 (hardcore)</option>
+          <option value="3">3 × 3 (rapide)</option>
+        </select>
+
+        <label for="setting-ai-preset">Préréglage IA</label>
+        <select id="setting-ai-preset">
+          <option value="casual">Casual</option>
+          <option value="normal">Normal</option>
+          <option value="expert" selected>Expert</option>
+          <option value="sinistre">Sinistre</option>
+        </select>
+
+        <label>
+          <input type="checkbox" id="setting-auto-restart" checked />
+          Redémarrage auto (IA)
+        </label>
+        <label>
+          <input type="checkbox" id="setting-continue-win" checked />
+          Continuer après 2048
+        </label>
+        <label for="setting-volume">Volume</label>
+        <input type="range" id="setting-volume" min="0" max="100" value="70" />
+      </div>
+
+      <div class="d4-divider"></div>
+
+      <div>
+        <h2>Sauvegardes</h2>
+        <ul id="backup-list" class="backup-list-launcher d4-scroll"></ul>
+      </div>
+
+      <footer class="launcher-footer">
+        Flèches · Glisser · IA expectimax · v3.3.0
+      </footer>
+    </aside>
   </div>
+
+  <div id="modal-help" class="modal-overlay" hidden>
+    <div class="modal-card d4-panel">
+      <h3>Grimoire du Sanctuaire</h3>
+      <ul>
+        <li>Fusionnez les tuiles identiques pour atteindre 2048 et au-delà.</li>
+        <li>Flèches ou WASD — glisser sur mobile.</li>
+        <li>L’IA utilise expectimax + beam search avec secours heuristique.</li>
+        <li>Sauvegarde automatique toutes les 15 secondes.</li>
+        <li>Mode Démo IA : l’IA joue dès le lancement.</li>
+        <li>Style visuel inspiré de Diablo IV (or, pierre, sang).</li>
+      </ul>
+      <button id="btn-close-help" class="d4-btn primary">Compris</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast-launcher"></div>
 
   <script type="module" src="/windows/launch/launcher.js"></script>
 </body>

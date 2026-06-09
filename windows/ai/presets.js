@@ -1,10 +1,12 @@
 /** Préréglages de vitesse IA. */
 export const SPEED_PRESETS = {
+  casual: { label: 'Casual', speed: 350, depth: 5, beam: 12 },
   lent: { label: 'Lent', speed: 400, depth: 6, beam: 16 },
-  normal: { label: 'Normal', speed: 150, depth: 10, beam: 32 },
+  normal: { label: 'Normal', speed: 120, depth: 8, beam: 28 },
   rapide: { label: 'Rapide', speed: 60, depth: 8, beam: 24 },
-  expert: { label: 'Expert', speed: 15, depth: 17, beam: 72 },
-  custom: { label: 'Personnalisé', speed: 15, depth: 17, beam: 72 },
+  expert: { label: 'Expert', speed: 40, depth: 10, beam: 36 },
+  sinistre: { label: 'Sinistre', speed: 25, depth: 12, beam: 48 },
+  custom: { label: 'Personnalisé', speed: 40, depth: 10, beam: 36 },
 };
 
 export function applyPreset(name, prefs) {
@@ -16,6 +18,6 @@ export function applyPreset(name, prefs) {
     speed: String(preset.speed),
     depth: String(preset.depth),
     beam: String(preset.beam),
-    mode: name === 'expert' ? 'expert' : 'auto',
+    mode: ['expert', 'sinistre'].includes(name) ? 'expert' : 'auto',
   };
 }

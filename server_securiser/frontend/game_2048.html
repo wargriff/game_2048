@@ -3,30 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2048 Sinistre</title>
+  <title>2048 Sinistre — Sanctuaire</title>
   <link rel="stylesheet" href="/server_securiser/frontend/style.css" />
 </head>
-<body data-theme="sinistre">
+<body class="d4-theme" data-theme="sanctuaire-d4">
+  <div id="ember-field" class="d4-ember-field" aria-hidden="true"></div>
+
   <div class="app">
     <header class="header">
       <div class="brand">
-        <h1>2048 <span class="accent">Sinistre</span></h1>
-        <button type="button" id="btn-back" class="link-back">← Menu</button>
+        <h1 class="d4-title">2048 <span class="accent">Sinistre</span></h1>
+        <button type="button" id="btn-back" class="link-back">← Retour au Sanctuaire</button>
       </div>
       <div class="scores">
-        <div class="score-box">
+        <div class="score-box d4-stat">
           <span class="label">Score</span>
           <span id="score" class="value">0</span>
         </div>
-        <div class="score-box">
+        <div class="score-box d4-stat">
           <span class="label">Record</span>
           <span id="best-score" class="value">0</span>
         </div>
-        <div class="score-box">
+        <div class="score-box d4-stat">
           <span class="label">Coups</span>
           <span id="moves" class="value">0</span>
         </div>
-        <div class="score-box">
+        <div class="score-box d4-stat">
           <span class="label">Temps</span>
           <span id="timer" class="value">00:00</span>
         </div>
@@ -43,50 +45,51 @@
       </section>
 
       <aside class="sidebar">
-        <div class="controls">
-          <button id="btn-new" class="btn primary">Nouvelle partie</button>
-          <button id="btn-undo" class="btn">Annuler</button>
-          <button id="btn-ai" class="btn">IA : OFF</button>
-          <button id="btn-hint" class="btn">Conseil</button>
-          <button id="btn-sound" class="btn">🔊 Son</button>
-          <button id="btn-export" class="btn">Exporter</button>
+        <div class="controls d4-panel">
+          <button id="btn-new" class="d4-btn primary">⚔ Nouvelle quête</button>
+          <button id="btn-undo" class="d4-btn">↩ Annuler</button>
+          <button id="btn-ai" class="d4-btn">⚔ IA : OFF</button>
+          <button id="btn-hint" class="d4-btn">✦ Conseil</button>
+          <button id="btn-sound" class="d4-btn">🔊 Son</button>
+          <button id="btn-export" class="d4-btn">Exporter</button>
         </div>
 
-        <div class="panel ai-panel">
-          <h2>Intelligence artificielle</h2>
-          <p id="ai-status" class="dim">IA inactive</p>
+        <div class="panel d4-panel ai-panel">
+          <h2>Sanctuaire IA</h2>
+          <p id="ai-status" class="dim">IA au repos</p>
+          <p id="ai-nodes" class="ai-nodes">0 nœuds</p>
           <label>
             Préréglage
             <select id="ai-preset"></select>
           </label>
           <label>
             Profondeur
-            <input id="ai-depth" type="number" min="1" max="20" value="17" />
+            <input id="ai-depth" type="number" min="3" max="16" value="10" />
           </label>
           <label>
-            Faisceau (beam)
-            <input id="ai-beam" type="number" min="4" max="128" value="72" />
+            Faisceau
+            <input id="ai-beam" type="number" min="4" max="64" value="36" />
           </label>
           <label>
             Vitesse (ms)
-            <input id="ai-speed" type="number" min="5" max="2000" value="15" />
+            <input id="ai-speed" type="number" min="15" max="2000" value="40" />
           </label>
         </div>
 
-        <div class="panel">
-          <h2>Sauvegardes</h2>
-          <ul id="backup-list" class="backup-list"></ul>
+        <div class="panel d4-panel">
+          <h2>Archives</h2>
+          <ul id="backup-list" class="backup-list d4-scroll"></ul>
         </div>
       </aside>
     </main>
 
     <div id="overlay" class="overlay" hidden>
-      <div class="overlay-card">
+      <div class="overlay-card d4-panel">
         <h2 id="overlay-title"></h2>
         <p id="overlay-msg"></p>
         <div class="overlay-actions">
-          <button id="btn-overlay-restart" class="btn primary">Rejouer</button>
-          <button id="btn-overlay-continue" class="btn">Continuer</button>
+          <button id="btn-overlay-restart" class="d4-btn primary">Rejouer</button>
+          <button id="btn-overlay-continue" class="d4-btn">Continuer</button>
         </div>
       </div>
     </div>
@@ -94,6 +97,16 @@
     <div id="toast" class="toast"></div>
   </div>
 
+  <script type="module">
+    for (let i = 0; i < 18; i++) {
+      const e = document.createElement('span');
+      e.className = 'd4-ember';
+      e.style.left = Math.random() * 100 + '%';
+      e.style.animationDuration = 5 + Math.random() * 7 + 's';
+      e.style.animationDelay = Math.random() * 5 + 's';
+      document.getElementById('ember-field')?.appendChild(e);
+    }
+  </script>
   <script type="module" src="/windows/game.js"></script>
 </body>
 </html>

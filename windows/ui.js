@@ -22,6 +22,7 @@ export class UI {
       btnExport: document.getElementById('btn-export'),
       btnBack: document.getElementById('btn-back'),
       aiStatus: document.getElementById('ai-status'),
+      aiNodes: document.getElementById('ai-nodes'),
       aiDepth: document.getElementById('ai-depth'),
       aiBeam: document.getElementById('ai-beam'),
       aiSpeed: document.getElementById('ai-speed'),
@@ -70,11 +71,25 @@ export class UI {
 
   setAiActive(active) {
     if (this.els.btnAi) {
-      this.els.btnAi.textContent = active ? 'IA : ON' : 'IA : OFF';
+      this.els.btnAi.textContent = active ? '⚔ IA : ON' : '⚔ IA : OFF';
       this.els.btnAi.classList.toggle('active', active);
     }
     if (this.els.aiStatus) {
-      this.els.aiStatus.textContent = active ? 'IA active' : 'IA inactive';
+      this.els.aiStatus.textContent = active ? 'Sanctuaire actif — l’IA joue' : 'IA au repos';
+    }
+  }
+
+  setAiThinking(busy) {
+    if (!this.els.aiStatus || !this.els.btnAi?.classList.contains('active')) return;
+    this.els.aiStatus.textContent = busy ? 'Réflexion… (expectimax)' : 'Sanctuaire actif — l’IA joue';
+    this.els.btnAi?.classList.toggle('thinking', busy);
+  }
+
+  updateAiStats(stats = {}) {
+    if (this.els.aiNodes) {
+      const nodes = stats.nodesVisited || 0;
+      const fb = stats.fallbacks || 0;
+      this.els.aiNodes.textContent = `${nodes.toLocaleString('fr-FR')} nœuds · ${fb} secours`;
     }
   }
 

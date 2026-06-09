@@ -3,10 +3,10 @@ export const AI_VERSION = 3;
 
 export const DEFAULT_AI_PREFS = {
   mode: 'expert',
-  depth: '17',
-  beam: '72',
-  speed: '15',
-  speedPreset: 'custom',
+  depth: '10',
+  beam: '36',
+  speed: '40',
+  speedPreset: 'expert',
   targetScore: '100000000',
   autoRestart: true,
   continueAfterWin: true,

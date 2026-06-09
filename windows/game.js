@@ -26,6 +26,7 @@ class GameApp {
     this.ai = new AIController({
       onMove: (dir) => this.handleMove(dir, true),
       onStateChange: () => this.persist(),
+      onThinking: (busy) => this.ui.setAiThinking(busy),
     });
     this.learning = new LearningTracker();
     this.stats = new Stats();
@@ -43,24 +44,40 @@ class GameApp {
     this.bindEvents();
     bindTouch(this.ui.els.board, (dir) => this.handleMove(dir));
 
+    const params = new URLSearchParams(window.location.search);
+    const forceNew = params.get('new') === '1';
+    const startAi = params.get('ai') === '1';
+    const practice = params.get('practice') === '1';
+
     const saved = await this.storage.load();
-    if (saved.ok) {
+    if (saved.ok && !forceNew) {
       if (saved.game) {
         this.engine.loadState(saved.game);
         this.bestScore = saved.game.bestScore || 0;
         this.engine.bestScore = this.bestScore;
+        this.renderer.setSize(saved.game.size || 4);
       }
       if (saved.ai) this.ai.load(saved.ai);
       if (saved.learning) this.learning.load(saved.learning);
     } else {
       this.engine.reset();
+      if (saved.ok && saved.game?.bestScore) {
+        this.bestScore = saved.game.bestScore;
+        this.engine.bestScore = this.bestScore;
+      }
     }
 
     this.ai.bindGame(
       () => this.engine.grid,
       () => this.engine.score,
+      () => this.engine.over && !this.engine.keepPlaying,
     );
     this.ai.onRestart = () => this.newGame(false);
+
+    if (practice) {
+      this.hints.enabled = true;
+      this.ui.toast('Mode entraînement — conseils activés');
+    }
 
     this.refresh();
     this.timer.start();
@@ -69,7 +86,16 @@ class GameApp {
     this.storage.startAutoSave(() => this.buildPayload());
     this.loadBackups();
 
-    if (this.ai.state.wasActive) this.ai.start();
+    if (startAi) {
+      this.ai.start();
+      this.ui.setAiActive(true);
+    } else if (this.ai.state.wasActive) {
+      this.ai.start();
+    }
+
+    if (forceNew && !startAi) {
+      this.ui.toast('Nouvelle quête commencée');
+    }
   }
 
   bindEvents() {
@@ -183,6 +209,7 @@ class GameApp {
     this.engine = new GameEngine(size);
     this.engine.bestScore = this.bestScore;
     this.engine.reset();
+    this.renderer.setSize(size);
     this.stats.reset();
     this.timer.stop();
     this.timer.start();
@@ -262,6 +289,7 @@ class GameApp {
     this.ui.updateScores(this.engine.score, this.bestScore, this.engine.moves);
     this.ui.setAiActive(this.ai.active);
     this.ui.updateAiPrefs(this.ai.prefs);
+    this.ui.updateAiStats(this.ai.state.stats);
   }
 }
 

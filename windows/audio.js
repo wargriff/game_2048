@@ -11,9 +11,14 @@ const SOUND_PATHS = {
 export class AudioManager {
   constructor() {
     this.enabled = true;
+    this._volume = 0.7;
     this._ctx = null;
     this._buffers = new Map();
     this._bg = null;
+  }
+
+  setVolume(v) {
+    this._volume = Math.max(0, Math.min(1, v));
   }
 
   _getCtx() {
@@ -61,7 +66,7 @@ export class AudioManager {
     const g = ctx.createGain();
     osc.type = type;
     osc.frequency.value = freq;
-    g.gain.value = gain;
+    g.gain.value = gain * this._volume;
     osc.connect(g);
     g.connect(ctx.destination);
     const t = ctx.currentTime;
@@ -104,7 +109,7 @@ export class AudioManager {
         this._bg.buffer = buf;
         this._bg.loop = loop;
         const g = ctx.createGain();
-        g.gain.value = 0.2;
+        g.gain.value = 0.2 * this._volume;
         this._bg.connect(g);
         g.connect(ctx.destination);
         this._bg.start(0);

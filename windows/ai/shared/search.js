@@ -1,20 +1,36 @@
-import { applyMove, spawnTile } from './move.js';
+import { applyMove } from './move.js';
 import { evaluateGrid } from './heuristics.js';
 import { enumerateMoves, emptyCells } from './move.js';
+import { adaptiveDepth, adaptiveBeam } from './fast-ai.js';
+
+const MAX_CHANCE_CELLS = 8;
+const MAX_MS = 2800;
 
 /**
- * Expectimax avec élagage par faisceau (beam).
- * depth: profondeur de recherche, beam: largeur du faisceau.
+ * Expectimax avec élagage par faisceau (beam) et limite de temps.
  */
 export function expectimax(grid, depth, beam, stats = { nodes: 0 }) {
+  const deadline = Date.now() + MAX_MS;
+  stats.deadline = deadline;
+  stats.timedOut = false;
+
+  depth = adaptiveDepth(grid, depth);
+  beam = adaptiveBeam(grid, beam);
+
   const moves = enumerateMoves(grid);
-  if (!moves.length) return { move: null, score: evaluateGrid(grid), nodes: stats.nodes };
+  if (!moves.length) {
+    return { move: null, score: evaluateGrid(grid), nodes: stats.nodes, plan: [] };
+  }
 
   let bestMove = moves[0];
   let bestScore = -Infinity;
   const candidates = [];
 
   for (const move of moves) {
+    if (Date.now() > deadline) {
+      stats.timedOut = true;
+      break;
+    }
     const { grid: next } = applyMove(grid, move);
     const score = chanceNode(next, depth - 1, beam, stats);
     candidates.push({ move, score });
@@ -25,15 +41,29 @@ export function expectimax(grid, depth, beam, stats = { nodes: 0 }) {
   }
 
   candidates.sort((a, b) => b.score - a.score);
-  return { move: bestMove, score: bestScore, nodes: stats.nodes, plan: candidates.slice(0, 5).map((c) => c.move) };
+  return {
+    move: bestMove,
+    score: bestScore,
+    nodes: stats.nodes,
+    plan: candidates.slice(0, 5).map((c) => c.move),
+    depth,
+    beam,
+  };
 }
 
 function chanceNode(grid, depth, beam, stats) {
   stats.nodes += 1;
+  if (stats.deadline && Date.now() > stats.deadline) {
+    stats.timedOut = true;
+    return evaluateGrid(grid);
+  }
   if (depth <= 0) return evaluateGrid(grid);
 
-  const cells = emptyCells(grid);
+  let cells = emptyCells(grid);
   if (!cells.length) return evaluateGrid(grid);
+  if (cells.length > MAX_CHANCE_CELLS) {
+    cells = sampleCells(cells, MAX_CHANCE_CELLS);
+  }
 
   let total = 0;
   let weight = 0;
@@ -41,6 +71,10 @@ function chanceNode(grid, depth, beam, stats) {
 
   for (const [r, c] of cells) {
     for (const [val, prob] of [[2, 0.9], [4, 0.1]]) {
+      if (stats.deadline && Date.now() > stats.deadline) {
+        stats.timedOut = true;
+        return evaluateGrid(grid);
+      }
       const g = grid.map((row) => row.slice());
       g[r][c] = val;
       const s = maxNode(g, depth, beam, stats);
@@ -66,6 +100,10 @@ function chanceNode(grid, depth, beam, stats) {
 
 function maxNode(grid, depth, beam, stats) {
   stats.nodes += 1;
+  if (stats.deadline && Date.now() > stats.deadline) {
+    stats.timedOut = true;
+    return evaluateGrid(grid);
+  }
   if (depth <= 0) return evaluateGrid(grid);
 
   const moves = enumerateMoves(grid);
@@ -75,6 +113,10 @@ function maxNode(grid, depth, beam, stats) {
   const scores = [];
 
   for (const move of moves) {
+    if (stats.deadline && Date.now() > stats.deadline) {
+      stats.timedOut = true;
+      break;
+    }
     const { grid: next } = applyMove(grid, move);
     const s = chanceNode(next, depth - 1, beam, stats);
     scores.push(s);
@@ -86,4 +128,14 @@ function maxNode(grid, depth, beam, stats) {
     return scores[0];
   }
   return best;
+}
+
+function sampleCells(cells, count) {
+  const picked = [];
+  const pool = cells.slice();
+  while (picked.length < count && pool.length) {
+    const i = Math.floor(Math.random() * pool.length);
+    picked.push(pool.splice(i, 1)[0]);
+  }
+  return picked;
 }
